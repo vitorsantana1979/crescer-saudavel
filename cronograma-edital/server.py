@@ -22,6 +22,7 @@ USERS = DATA_DIR / "users.json"
 STATE = DATA_DIR / "state.json"
 SEED = BASE / "tasks.json"
 INDEX = BASE / "index.html"
+DETAILS = DATA_DIR / "detalhes.json"  # explicação de cada tarefa; fica fora do git
 PORT = int(os.environ.get("PORT", "8090"))
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "1") == "1"
 SESSION_TTL = 30 * 24 * 3600
@@ -67,6 +68,16 @@ def get_state():
         state = {"tasks": tasks}
         save(STATE, state)
     return state
+
+
+def load_details():
+    """Lido a cada pedido: para mudar o texto basta editar o arquivo, sem reiniciar."""
+    try:
+        details = load(DETAILS, {})
+    except ValueError:
+        print(f"{DETAILS} não é JSON válido; explicações ignoradas", flush=True)
+        return {}
+    return details if isinstance(details, dict) else {}
 
 
 def now_iso():
@@ -156,7 +167,9 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 state = get_state()
             names = {u: v.get("name", u) for u, v in users.items()}
-            return self.send_json(200, {"tasks": state["tasks"], "names": names})
+            details = load_details()
+            tasks = [dict(t, details=details[t["id"]]) if t["id"] in details else t for t in state["tasks"]]
+            return self.send_json(200, {"tasks": tasks, "names": names})
         self.send_json(404, {"error": "not found"})
 
     # ---------- POST ----------
