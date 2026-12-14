@@ -33,6 +33,16 @@ h2{font-size:22px;margin:32px 0 4px}
 .row input[type=checkbox]{width:26px;height:26px;min-height:0;margin:2px 0 0;accent-color:var(--accent);flex:none;cursor:pointer}
 .title{font-weight:600}
 .task.done .title{text-decoration:line-through;text-decoration-color:var(--soft)}
+button.title{display:block;width:100%;min-height:0;padding:2px 0;border:0;border-radius:4px;background:none;text-align:left;font-weight:600;cursor:pointer}
+button.title:hover{color:var(--accent)}
+button.title .chev{display:inline-block;color:var(--accent);margin-left:8px;transition:transform .15s}
+button.title[aria-expanded=true] .chev{transform:rotate(90deg)}
+.info{background:var(--panel);border-radius:10px;padding:2px 16px 12px;margin-top:10px}
+.info h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:12px 0 4px}
+.info p{margin:0}
+.info ol{margin:0;padding-left:22px}
+.info li{margin:4px 0}
+.info .warn{margin-top:12px;font-size:14px;border-left:3px solid var(--late);padding-left:10px}
 .meta{color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
 .meta .late{color:var(--late);font-weight:600}
 details{margin-top:8px}
@@ -83,7 +93,7 @@ textarea{min-height:72px;resize:vertical;width:100%}
 {
 const PHASES={1:['Até 18/12','Decidir: sem coordenador, o resto não segue'],2:['Até 22/12','Proteger o software e definir a empresa'],3:['Até 08/01','Montar a rede e escrever a proposta'],4:['Até 15/01','Fechar e enviar o formulário interno'],5:['Fevereiro a março','Seleção na UFG e submissão à Finep']};
 const $=id=>document.getElementById(id);
-let tasks=[],names={},me=null;const opened=new Set();
+let tasks=[],names={},me=null;const opened=new Set(),infoOpen=new Set();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const br=d=>{const [y,m,dd]=d.slice(0,10).split('-');return `${dd}/${m}/${y}`};
 const brt=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})};
@@ -96,6 +106,9 @@ async function api(path,body){
   if(!r.ok)throw new Error(j.error||'Erro '+r.status);
   return j;
 }
+function infoHtml(t){const d=t.details;if(!d||typeof d!=='object')return '';
+  const steps=Array.isArray(d.passos)&&d.passos.length?`<h3>O que fazer</h3><ol>${d.passos.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'';
+  return `<div class="info" id="info-${esc(t.id)}"${infoOpen.has(t.id)?'':' hidden'}>${d.objetivo?`<h3>Objetivo</h3><p>${esc(d.objetivo)}</p>`:''}${steps}${d.pronto?`<h3>Pronto quando</h3><p>${esc(d.pronto)}</p>`:''}${d.atencao?`<p class="warn">${esc(d.atencao)}</p>`:''}</div>`}
 function show(logged){$('login').hidden=logged;$('app').hidden=!logged;$('topbar').hidden=!logged}
 function render(){
   const owner=$('fowner').value,open=$('fopen').checked,t0=today();
@@ -113,13 +126,14 @@ function render(){
       const late=!t.done&&t.due<t0;
       const deps=t.deps.map(d=>'#'+byId[d]).join(', ');
       const notes=t.notes.map(n=>`<div class="note"><small>${esc(who(n.by))} · ${esc(brt(n.at))}</small><p>${esc(n.text)}</p>${n.by===me?`<button type="button" data-del="${esc(n.id)}" data-task="${esc(t.id)}">Apagar</button>`:''}</div>`).join('');
-      html+=`<article class="task${t.done?' done':''}" id="${esc(t.id)}"><div class="row"><input type="checkbox" aria-label="Marcar como feita: ${esc(t.title)}" data-done="${esc(t.id)}"${t.done?' checked':''}><div><div class="title">${byId[t.id]}. ${esc(t.title)}</div><div class="meta"><span>${esc(t.owner)}</span><span class="${late?'late':''}">Prazo ${br(t.due)}${late?' · atrasada':''}</span>${deps?`<span>Depende de ${deps}</span>`:''}${t.done?`<span>Feita por ${esc(who(t.doneBy))} em ${esc(brt(t.doneAt))}</span>`:''}</div>
+      html+=`<article class="task${t.done?' done':''}" id="${esc(t.id)}"><div class="row"><input type="checkbox" aria-label="Marcar como feita: ${esc(t.title)}" data-done="${esc(t.id)}"${t.done?' checked':''}><div>${t.details?`<button type="button" class="title" data-info="${esc(t.id)}" aria-expanded="${infoOpen.has(t.id)}" aria-controls="info-${esc(t.id)}">${byId[t.id]}. ${esc(t.title)}<span class="chev" aria-hidden="true">›</span></button>`:`<div class="title">${byId[t.id]}. ${esc(t.title)}</div>`}<div class="meta"><span>${esc(t.owner)}</span><span class="${late?'late':''}">Prazo ${br(t.due)}${late?' · atrasada':''}</span>${deps?`<span>Depende de ${deps}</span>`:''}${t.done?`<span>Feita por ${esc(who(t.doneBy))} em ${esc(brt(t.doneAt))}</span>`:''}</div>${infoHtml(t)}
       <details data-id="${esc(t.id)}"${t.notes.length||opened.has(t.id)?' open':''}><summary>Observações (${t.notes.length})</summary>${notes}<form class="add" data-task="${esc(t.id)}"><textarea maxlength="2000" aria-label="Nova observação" placeholder="Escreva uma observação"></textarea><div><button class="primary" type="submit">Adicionar</button></div></form></details></div></div></article>`;
     }
   }
-  $('list').innerHTML=html||'<p>Nenhuma tarefa com esse filtro.</p>';
+  const hint=tasks.some(t=>t.details)?'<p class="hint">Clique no título de uma tarefa para ver o objetivo e o que fazer.</p>':'';
+  $('list').innerHTML=html?hint+html:'<p>Nenhuma tarefa com esse filtro.</p>';
 }
-function replace(task){const i=tasks.findIndex(t=>t.id===task.id);if(i>=0)tasks[i]=task;render()}
+function replace(task){const i=tasks.findIndex(t=>t.id===task.id);if(i>=0)tasks[i]={...task,details:tasks[i].details};render()}
 async function load(){const j=await api('api/tasks');tasks=j.tasks;names=j.names;
   const owners=[...new Set(tasks.flatMap(t=>t.owner.split(' e ')))];
   $('fowner').innerHTML='<option value="">Todos</option>'+owners.map(o=>`<option>${esc(o)}</option>`).join('');
@@ -134,6 +148,8 @@ $('list').addEventListener('change',async e=>{const id=e.target.dataset.done;if(
   try{replace((await api(`api/tasks/${id}/done`,{done:e.target.checked})).task)}catch(err){e.target.checked=!e.target.checked;alertMsg(err)}});
 $('list').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,id=f.dataset.task,ta=f.querySelector('textarea');if(!ta.value.trim())return;
   try{replace((await api(`api/tasks/${id}/notes`,{text:ta.value})).task)}catch(err){alertMsg(err)}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;
+  const id=b.dataset.info,p=$('info-'+id),open=p.hidden;p.hidden=!open;b.setAttribute('aria-expanded',String(open));open?infoOpen.add(id):infoOpen.delete(id)});
 $('list').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
   try{replace((await api(`api/tasks/${b.dataset.task}/notes-delete`,{id:b.dataset.del})).task)}catch(err){alertMsg(err)}});
 function alertMsg(err){if(err.message!=='login'){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;$('list').prepend(p);setTimeout(()=>p.remove(),5000)}}

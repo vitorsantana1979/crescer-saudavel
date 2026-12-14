@@ -41,6 +41,7 @@ COOKIE_SECURE=0 DATA_DIR=./data python3 server.py
 
 - Cada pessoa entra com o próprio usuário; a página mostra quem marcou cada tarefa e quem escreveu cada observação.
 - Só quem escreveu uma observação pode apagá-la.
+- Clicar no título de uma tarefa mostra o objetivo, o que fazer e quando ela está pronta. Esse texto vem de `data/detalhes.json`, que fica fora do git e é lido a cada carregamento: para mudar, edite o arquivo, sem reiniciar. Formato: `{"t01": {"objetivo": "...", "passos": ["..."], "pronto": "...", "atencao": "..."}}` (todos os campos são opcionais). Sem o arquivo, a página funciona como antes.
 - A página recarrega os dados a cada minuto.
 - Backup: copie `data/state.json`. Para recomeçar do zero, apague esse arquivo.
 - Para mudar tarefas depois de começar, edite `data/state.json` com o serviço parado.
