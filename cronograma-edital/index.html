@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cronograma Finep SUS · Crescer Saudável</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--panel:light-dark(#f4f6f6,#171b22);--ink:light-dark(#14202b,#e8edf2);--soft:light-dark(#55626f,#a5b0bb);--line:light-dark(#dde3e6,#2a313b);--accent:light-dark(#0f6e62,#4cc3b0);--done:light-dark(#e6f3f0,#14302b);--late:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--accent);color:light-dark(#fff,#0e1116);padding:28px 16px 24px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:800;margin:0 0 8px}
+header p{margin:0;opacity:.9}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+.prog{flex:1 1 260px;height:12px;background:color-mix(in srgb,currentColor 25%,transparent);border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:currentColor;width:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button.primary{background:var(--accent);color:light-dark(#fff,#0e1116);border-color:var(--accent);font-weight:600}
+header button{background:transparent;color:inherit;border-color:currentColor}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0 4px}
+select,input,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;min-height:44px}
+h2{font-size:22px;margin:32px 0 4px}
+.phase-sub{color:var(--soft);margin:0 0 12px}
+.task{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;background:var(--bg)}
+.task.done{background:var(--done)}
+.row{display:flex;gap:14px;align-items:flex-start}
+.row input[type=checkbox]{width:26px;height:26px;min-height:0;margin:2px 0 0;accent-color:var(--accent);flex:none;cursor:pointer}
+.title{font-weight:600}
+.task.done .title{text-decoration:line-through;text-decoration-color:var(--soft)}
+.meta{color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
+.meta .late{color:var(--late);font-weight:600}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15px;min-height:32px;display:flex;align-items:center}
+.note{border-left:3px solid var(--line);padding:4px 0 4px 12px;margin:8px 0}
+.note small{color:var(--soft)}
+.note p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note button{min-height:32px;padding:0 10px;font-size:13px;margin-top:2px}
+form.add{display:grid;gap:8px;margin-top:8px}
+textarea{min-height:72px;resize:vertical;width:100%}
+#login{max-width:400px;margin:48px auto;padding:0 16px}
+#login form{display:grid;gap:12px}
+#login label{display:grid;gap:4px;font-weight:600}
+.err{color:var(--late);min-height:1.5em;margin:0}
+.hint{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Cronograma de inscrição no edital Finep SUS</h1>
+<p>Crescer Saudável · Edital PRPI/UFG nº 12/2026 · formulário interno até 18/01/2027</p>
+<div class="bar" id="topbar" hidden><div class="prog" aria-hidden="true"><i id="progbar"></i></div><span id="progtxt"></span><span id="who"></span><button id="logout" type="button">Sair</button></div>
+</div></header>
+
+<section id="login" hidden>
+<h2>Entrar</h2>
+<form id="loginform">
+<label>Usuário<input id="lu" autocomplete="username" required></label>
+<label>Senha<input id="lp" type="password" autocomplete="current-password" required></label>
+<p class="err" id="lerr" role="alert"></p>
+<button class="primary" type="submit">Entrar</button>
+<p class="hint">Peça seu usuário e senha ao Vitor.</p>
+</form>
+</section>
+
+<main class="wrap" id="app" hidden>
+<div class="tools">
+<label for="fowner">Responsável</label>
+<select id="fowner"><option value="">Todos</option></select>
+<label><input type="checkbox" id="fopen"> Só pendentes</label>
+</div>
+<div id="list"></div>
+<p class="hint">Datas de 18/12, 22/12, 08/01 e 13/01 são metas internas; as demais são do edital.</p>
+</main>
+
+<script>
+{
+const PHASES={1:['Até 18/12','Decidir: sem coordenador, o resto não segue'],2:['Até 22/12','Proteger o software e definir a empresa'],3:['Até 08/01','Montar a rede e escrever a proposta'],4:['Até 15/01','Fechar e enviar o formulário interno'],5:['Fevereiro a março','Seleção na UFG e submissão à Finep']};
+const $=id=>document.getElementById(id);
+let tasks=[],names={},me=null;const opened=new Set();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br=d=>{const [y,m,dd]=d.slice(0,10).split('-');return `${dd}/${m}/${y}`};
+const brt=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})};
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const who=u=>names[u]||u;
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'cronograma'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=='api/login'){show(false);throw new Error('login')}
+  if(!r.ok)throw new Error(j.error||'Erro '+r.status);
+  return j;
+}
+function show(logged){$('login').hidden=logged;$('app').hidden=!logged;$('topbar').hidden=!logged}
+function render(){
+  const owner=$('fowner').value,open=$('fopen').checked,t0=today();
+  const done=tasks.filter(t=>t.done).length;
+  $('progbar').style.width=(tasks.length?done/tasks.length*100:0)+'%';
+  $('progtxt').textContent=`${done} de ${tasks.length} feitas`;
+  $('who').textContent=me?`Você: ${who(me)}`:'';
+  const byId=Object.fromEntries(tasks.map((t,i)=>[t.id,i+1]));
+  let html='';
+  for(const p of [1,2,3,4,5]){
+    const items=tasks.filter(t=>t.phase===p&&(!owner||t.owner.includes(owner))&&(!open||!t.done));
+    if(!items.length)continue;
+    html+=`<h2>${PHASES[p][0]}</h2><p class="phase-sub">${PHASES[p][1]}</p>`;
+    for(const t of items){
+      const late=!t.done&&t.due<t0;
+      const deps=t.deps.map(d=>'#'+byId[d]).join(', ');
+      const notes=t.notes.map(n=>`<div class="note"><small>${esc(who(n.by))} · ${esc(brt(n.at))}</small><p>${esc(n.text)}</p>${n.by===me?`<button type="button" data-del="${esc(n.id)}" data-task="${esc(t.id)}">Apagar</button>`:''}</div>`).join('');
+      html+=`<article class="task${t.done?' done':''}" id="${esc(t.id)}"><div class="row"><input type="checkbox" aria-label="Marcar como feita: ${esc(t.title)}" data-done="${esc(t.id)}"${t.done?' checked':''}><div><div class="title">${byId[t.id]}. ${esc(t.title)}</div><div class="meta"><span>${esc(t.owner)}</span><span class="${late?'late':''}">Prazo ${br(t.due)}${late?' · atrasada':''}</span>${deps?`<span>Depende de ${deps}</span>`:''}${t.done?`<span>Feita por ${esc(who(t.doneBy))} em ${esc(brt(t.doneAt))}</span>`:''}</div>
+      <details data-id="${esc(t.id)}"${t.notes.length||opened.has(t.id)?' open':''}><summary>Observações (${t.notes.length})</summary>${notes}<form class="add" data-task="${esc(t.id)}"><textarea maxlength="2000" aria-label="Nova observação" placeholder="Escreva uma observação"></textarea><div><button class="primary" type="submit">Adicionar</button></div></form></details></div></div></article>`;
+    }
+  }
+  $('list').innerHTML=html||'<p>Nenhuma tarefa com esse filtro.</p>';
+}
+function replace(task){const i=tasks.findIndex(t=>t.id===task.id);if(i>=0)tasks[i]=task;render()}
+async function load(){const j=await api('api/tasks');tasks=j.tasks;names=j.names;
+  const owners=[...new Set(tasks.flatMap(t=>t.owner.split(' e ')))];
+  $('fowner').innerHTML='<option value="">Todos</option>'+owners.map(o=>`<option>${esc(o)}</option>`).join('');
+  render()}
+$('loginform').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';
+  try{const j=await api('api/login',{user:$('lu').value,password:$('lp').value});me=j.user;$('lp').value='';show(true);await load()}
+  catch(err){$('lerr').textContent=err.message}});
+$('logout').addEventListener('click',async()=>{await api('api/logout',{}).catch(()=>{});me=null;show(false)});
+$('list').addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.open)opened.add(d.dataset.id)},true);
+$('fowner').addEventListener('change',render);$('fopen').addEventListener('change',render);
+$('list').addEventListener('change',async e=>{const id=e.target.dataset.done;if(!id)return;
+  try{replace((await api(`api/tasks/${id}/done`,{done:e.target.checked})).task)}catch(err){e.target.checked=!e.target.checked;alertMsg(err)}});
+$('list').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,id=f.dataset.task,ta=f.querySelector('textarea');if(!ta.value.trim())return;
+  try{replace((await api(`api/tasks/${id}/notes`,{text:ta.value})).task)}catch(err){alertMsg(err)}});
+$('list').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  try{replace((await api(`api/tasks/${b.dataset.task}/notes-delete`,{id:b.dataset.del})).task)}catch(err){alertMsg(err)}});
+function alertMsg(err){if(err.message!=='login'){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;$('list').prepend(p);setTimeout(()=>p.remove(),5000)}}
+setInterval(()=>{if(me&&!document.querySelector('textarea:focus'))load().catch(()=>{})},60000);
+api('api/me').then(j=>{me=j.user;show(!!me);if(me)load()}).catch(()=>show(false));
+}
+</script>
+</body>
+</html>

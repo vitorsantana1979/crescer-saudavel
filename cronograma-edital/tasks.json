@@ -1,0 +1,23 @@
+[
+  {"id": "t01", "phase": 1, "title": "Apresentar a proposta ao Dr. Waldemar", "owner": "Ludmila", "due": "2026-12-14", "deps": []},
+  {"id": "t02", "phase": 1, "title": "Aceitar a coordenação (docente efetivo)", "owner": "Dr. Waldemar", "due": "2026-12-18", "deps": ["t01"]},
+  {"id": "t03", "phase": 1, "title": "Perguntar à PRPI e ao Inova se há outra proposta da UFG no Grupo 3", "owner": "Ludmila", "due": "2026-12-18", "deps": ["t01"]},
+  {"id": "t04", "phase": 1, "title": "Contatar a fundação de apoio da UFG (convenente)", "owner": "Ozasco", "due": "2026-12-18", "deps": ["t01"]},
+  {"id": "t05", "phase": 1, "title": "Baixar e ler o edital Finep e os anexos I a X; conferir os itens não oficiais", "owner": "Vitor", "due": "2026-12-18", "deps": []},
+  {"id": "t06", "phase": 2, "title": "Rascunhar o protocolo clínico a partir do mestrado", "owner": "Ludmila", "due": "2026-12-22", "deps": ["t02"]},
+  {"id": "t07", "phase": 2, "title": "Consultar o núcleo de inovação da UFG sobre tecnologia pré-existente e licença", "owner": "Dr. Waldemar e Ozasco", "due": "2026-12-22", "deps": ["t02"]},
+  {"id": "t08", "phase": 2, "title": "Escolher a empresa interveniente e pedir a DRE 2025 ao contador", "owner": "Ozasco", "due": "2026-12-22", "deps": ["t05"]},
+  {"id": "t09", "phase": 2, "title": "Assinar memorando entre os três sócios", "owner": "Ozasco", "due": "2026-12-22", "deps": ["t08"]},
+  {"id": "t10", "phase": 2, "title": "Protocolar o registro do software no INPI", "owner": "Vitor", "due": "2026-12-22", "deps": ["t08"]},
+  {"id": "t11", "phase": 2, "title": "Checar com a fundação o conflito de interesse de sócio pago pelo projeto", "owner": "Vitor", "due": "2026-12-22", "deps": ["t04"]},
+  {"id": "t12", "phase": 3, "title": "Confirmar a maternidade e o caminho no CEP", "owner": "Ludmila", "due": "2027-01-08", "deps": ["t06"]},
+  {"id": "t13", "phase": 3, "title": "Trazer o HC-UFG e um centro de outro estado para a rede", "owner": "Dr. Waldemar", "due": "2027-01-08", "deps": ["t02"]},
+  {"id": "t14", "phase": 3, "title": "Fechar o orçamento com a fundação (Anexo III) e a carta da empresa (Anexo VI)", "owner": "Ozasco", "due": "2027-01-08", "deps": ["t04", "t08"]},
+  {"id": "t15", "phase": 3, "title": "Escrever o texto técnico: inovação, risco, maturidade, validação da IA, indicadores", "owner": "Vitor", "due": "2027-01-08", "deps": ["t05"]},
+  {"id": "t16", "phase": 4, "title": "Montar equipe e cronograma físico (Anexo II)", "owner": "Ludmila", "due": "2027-01-13", "deps": ["t12", "t13"]},
+  {"id": "t17", "phase": 4, "title": "Revisar o orçamento final", "owner": "Ozasco", "due": "2027-01-13", "deps": ["t14"]},
+  {"id": "t18", "phase": 4, "title": "Revisar o texto com o coordenador", "owner": "Vitor", "due": "2027-01-13", "deps": ["t15"]},
+  {"id": "t19", "phase": 4, "title": "Enviar o formulário interno (prazo oficial 18/01, 23h59)", "owner": "Dr. Waldemar", "due": "2027-01-15", "deps": ["t16", "t17", "t18"]},
+  {"id": "t20", "phase": 5, "title": "Resultado interno da UFG (preliminar 02/02, recurso até 04/02)", "owner": "UFG", "due": "2027-02-05", "deps": ["t19"]},
+  {"id": "t21", "phase": 5, "title": "Submeter a proposta completa na plataforma Finep (até 18h)", "owner": "Todos", "due": "2027-03-04", "deps": ["t20"]}
+]

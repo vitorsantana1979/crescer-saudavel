@@ -1,0 +1,11 @@
+# Opção A: subdomínio próprio (precisa de um registro DNS apontando para o servidor)
+cronograma.vsantana.com.br {
+	reverse_proxy 127.0.0.1:5318
+}
+
+# Opção B (a usada na vps3): caminho dentro do domínio que já existe.
+# Cole dentro do bloco crescersaudavel.vsantana.com.br, antes do "handle /api/*" e do "handle" geral.
+# redir /cronograma /cronograma/
+# handle_path /cronograma/* {
+# 	reverse_proxy localhost:5318
+# }
