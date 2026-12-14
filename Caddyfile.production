@@ -17,6 +17,14 @@ cs.quasarai.co {
     }
 
     # ============================================
+    # CRONOGRAMA DO EDITAL (cronograma-edital/, container em 127.0.0.1:5318)
+    # ============================================
+    redir /cronograma /cronograma/
+    handle_path /cronograma/* {
+        reverse_proxy localhost:5318
+    }
+
+    # ============================================
     # API BACKEND (C# .NET)
     # ============================================
     handle /api/* {

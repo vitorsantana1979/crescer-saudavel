@@ -1,0 +1,9 @@
+services:
+  cronograma:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - ./data:/data
+    ports:
+      # Na vps3 a 8090 do host já é usada (whatsapp-collector); o container segue em 8090.
+      - "127.0.0.1:5318:8090"
